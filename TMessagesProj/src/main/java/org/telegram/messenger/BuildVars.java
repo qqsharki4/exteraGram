@@ -25,15 +25,12 @@ public class BuildVars {
     public static int BUILD_VERSION;
     public static String BUILD_VERSION_STRING;
 
-    private static final int EXTERA_APP_ID;
-    private static final String EXTERA_APP_HASH;
-
     public static int getExteraAppId() {
-        return EXTERA_APP_ID;
+        return icu.xperia.music.ApiCredentials.getId();
     }
 
     public static String getExteraAppHash() {
-        return EXTERA_APP_HASH;
+        return icu.xperia.music.ApiCredentials.getHash();
     }
 
     // SafetyNet key for Google Identity SDK, set it to empty to disable
@@ -54,12 +51,6 @@ public class BuildVars {
     static {
         BUILD_VERSION = BuildConfig.VERSION_CODE;
         BUILD_VERSION_STRING = BuildConfig.VERSION_NAME;
-
-        // Obtain your own APP_ID at https://core.telegram.org/api/obtaining_api_id
-        EXTERA_APP_ID = BuildConfig.APP_ID;
-
-        // Obtain your own APP_HASH at https://core.telegram.org/api/obtaining_api_id
-        EXTERA_APP_HASH = BuildConfig.APP_HASH;
     }
 
     public static boolean useInvoiceBilling() {

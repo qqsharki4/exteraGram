@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: apk-${{ github.ref }}
+  group: apk-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -55,7 +55,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$APP_ID" ] || [ -z "$APP_HASH" ]; then
-            echo "::warning::APP_ID / APP_HASH secrets are missing: the APK will build, but login will not work"
+            echo "::warning::APP_ID / APP_HASH secrets are missing: the app will ask for them on the login screen"
             APP_ID=1; APP_HASH=missing
           fi
           APP_HASH="${APP_HASH//\"/}"

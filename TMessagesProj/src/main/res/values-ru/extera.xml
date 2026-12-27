@@ -1414,4 +1414,9 @@
     <string name="MaximumReactionsGroupValue_many">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupValue_other">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupInfo">Ограничьте количество разных реакций, которые можно поставить на сообщение, включая уже отправленные.</string>
+
+    <!-- Xperia Music -->
+    <string name="ApiCredentialsTitle">Ключи Telegram API</string>
+    <string name="ApiCredentialsInfo">Для входа нужны свои api_id и api_hash. Создайте приложение на my.telegram.org и вставьте оба значения сюда. Они хранятся только на этом устройстве. После сохранения приложение перезапустится.</string>
+    <string name="ApiCredentialsGet">Получить</string>
 </resources>

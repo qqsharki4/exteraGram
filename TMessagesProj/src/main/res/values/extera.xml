@@ -1460,4 +1460,9 @@
     <string name="MessageExportStickerToSavedMessages">Sticker sent to **Saved Messages**.</string>
     <string name="MessageExportStickerToUser">Sticker sent to **%1$s**.</string>
     <string name="MessageExportStickerToChats">Sticker sent to **%1$s**.</string>
+
+    <!-- Xperia Music -->
+    <string name="ApiCredentialsTitle">Telegram API keys</string>
+    <string name="ApiCredentialsInfo">Log in with your own api_id and api_hash. Create an app at my.telegram.org and copy both values here. They are stored only on this device. The app will restart after saving.</string>
+    <string name="ApiCredentialsGet">Get keys</string>
 </resources>

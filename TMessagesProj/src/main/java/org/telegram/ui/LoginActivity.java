@@ -123,6 +123,8 @@ import com.google.firebase.pnv.VerificationSupportResult;
 
 import org.json.JSONObject;
 import org.telegram.PhoneFormat.PhoneFormat;
+import icu.xperia.music.ApiCredentials;
+
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -2825,6 +2827,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             TelephonyManager tm = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
             if (BuildVars.DEBUG_VERSION) {
                 FileLog.d("sim status = " + tm.getSimState());
+            }
+            if (activityMode == MODE_LOGIN && !ApiCredentials.isConfigured()) {
+                ApiCredentials.showDialog(getParentActivity());
+                return;
             }
             if (codeField.length() == 0 || phoneField.length() == 0) {
                 onFieldError(phoneOutlineView, false);
@@ -9325,12 +9331,28 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         qrItem.setTextColor(getThemedColor(Theme.key_actionBarDefaultSubmenuItem));
         qrItem.setIconColor(getThemedColor(Theme.key_actionBarDefaultSubmenuItemIcon), PorterDuff.Mode.SRC_IN);
         qrItem.setOnClickListener(v -> {
+            if (!ApiCredentials.isConfigured()) {
+                options.dismiss();
+                ApiCredentials.showDialog(getParentActivity());
+                return;
+            }
             proxyButtonView.clearAnimation();
             proxyButtonView.animate().cancel();
             proxyButtonView.setVisibility(View.GONE);
             options.dismiss();
             setPage(VIEW_QR_CODE_LOGIN, true, null, false);
         });
+
+        if (activityMode == MODE_LOGIN && ApiCredentials.canEdit()) {
+            ActionBarMenuSubItem apiItem = options.add();
+            apiItem.setTextAndIcon(getString(R.string.ApiCredentialsTitle), R.drawable.msg_pin_code);
+            apiItem.setTextColor(getThemedColor(Theme.key_actionBarDefaultSubmenuItem));
+            apiItem.setIconColor(getThemedColor(Theme.key_actionBarDefaultSubmenuItemIcon), PorterDuff.Mode.SRC_IN);
+            apiItem.setOnClickListener(v -> {
+                options.dismiss();
+                ApiCredentials.showDialog(getParentActivity());
+            });
+        }
 
         loginOptionsMenu = options;
         loginOptionsProxyItem = proxyItem;
