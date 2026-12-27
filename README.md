@@ -1,3 +1,13 @@
+# Xperia Music
+
+A Telegram-based music player for Android (`icu.xperia.music`). It is a modified version, based on
+[exteraGram](https://github.com/exteraSquad/exteraGram) 13.2.2, and is not made or endorsed by its authors.
+Licensed under the GPL v3 or later, see [LICENSE](LICENSE) and [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md).
+
+The original README follows.
+
+---
+
 <p align="center">
   <img src="TMessagesProj/src/main/res-appicons/mipmap-xxxhdpi/ic_launcher.webp" width="96" alt="exteraGram">
 </p>

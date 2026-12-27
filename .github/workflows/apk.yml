@@ -1,0 +1,88 @@
+name: APK arm64
+
+on:
+  push:
+    branches: [music]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        type: [Debug, Release]
+    steps:
+      - name: Free disk space and add swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo fallocate -l 10G /swap-build && sudo chmod 600 /swap-build
+          sudo mkswap /swap-build && sudo swapon /swap-build
+          df -h / && free -h
+
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Write keys
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_HASH: ${{ secrets.APP_HASH }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$APP_ID" ] || [ -z "$APP_HASH" ]; then
+            echo "::warning::APP_ID / APP_HASH secrets are missing: the APK will build, but login will not work"
+            APP_ID=1; APP_HASH=missing
+          fi
+          APP_HASH="${APP_HASH//\"/}"
+          {
+            echo "APP_ID = $APP_ID"
+            echo "APP_HASH = \"$APP_HASH\""
+            echo "MAPS_V2_API = none"
+            echo "SIGNING_KEY_ALIAS = music"
+            echo "SIGNING_KEY_PASSWORD = $KEYSTORE_PASSWORD"
+            echo "SIGNING_KEY_STORE_PASSWORD = $KEYSTORE_PASSWORD"
+          } > API_KEYS
+          printf %s "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/exteraGram.jks
+
+      - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :TMessagesProj:assembleFullArm64${{ matrix.type }} --stacktrace --console=plain \
+            "-Dorg.gradle.jvmargs=-Xmx7g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+UseParallelGC" \
+            "-Pkotlin.daemon.jvmargs=-Xmx4g"
+
+      - name: Summary
+        run: |
+          find TMessagesProj/build/outputs/apk -name '*.apk' -exec ls -lh {} + | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: XperiaMusic-arm64-${{ matrix.type }}
+          path: TMessagesProj/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          compression-level: 0

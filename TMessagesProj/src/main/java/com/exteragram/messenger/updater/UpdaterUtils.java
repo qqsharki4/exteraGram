@@ -75,6 +75,13 @@ public class UpdaterUtils {
     private static AlertDialog dialog;
 
     public static void getAppUpdate(Utilities.Callback2<TLRPC.TL_help_appUpdate, TLRPC.TL_error> callback) {
+        // exteraGram updates have another package name and cannot be installed over this app.
+        if (!"com.exteragram.messenger".equals(ApplicationLoader.applicationContext.getPackageName())) {
+            var unavailable = new TLRPC.TL_error();
+            unavailable.text = "NO_UPDATE_METADATA";
+            callback.run(new TLRPC.TL_help_appUpdate(), unavailable);
+            return;
+        }
         RemoteUtils.getMessages((res, err) -> {
             if (err != null || res == null) {
                 callback.run(null, err);
